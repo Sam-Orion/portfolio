@@ -113,7 +113,9 @@ export default async function Home() {
         <Keys tools={tools} />
         <Reveal className="hand rv" id="pressme">
           press me, or type on your keyboard
-          {handArrow}
+          <span style={{ transform: "scaleY(-1)", display: "inline-flex" }}>
+            {handArrow}
+          </span>
         </Reveal>
         <Reveal className="certs rv">
           {certifications.map((c) => (
