@@ -1,69 +1,214 @@
-import Image from "next/image";
+import Compose from "@/components/Compose";
+import Keys from "@/components/Keys";
+import Reveal from "@/components/Reveal";
+import ScrollWords from "@/components/ScrollWords";
+import Stream from "@/components/Stream";
+import NowLine from "@/components/NowLine";
+import {
+  certifications,
+  experiments,
+  path,
+  profile,
+  tools,
+} from "@/data/profile";
+import { getGithubStats, getLeetcodeStats } from "@/lib/stats";
 
-export default function Home() {
+const handArrow = (
+  <svg viewBox="0 0 64 40" aria-hidden="true">
+    <path pathLength={1} d="M2 4C30 4 52 14 56 34M56 34l-9-6M56 34l3-10" />
+  </svg>
+);
+
+export default async function Home() {
+  const [gh, lc] = await Promise.all([getGithubStats(), getLeetcodeStats()]);
+  const [first, ...rest] = profile.name.split(" ");
+
+  let streak = 0;
+  if (gh) {
+    for (let i = gh.days.length - 1; i >= 0 && gh.days[i].count > 0; i--)
+      streak++;
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main id="main">
+      <section
+        className="hero"
+        id="top"
+        data-c="#2236e8,#00d4ff,#9b5cff"
+      >
+        <h1>
+          <span className="w">
+            <span>{first}</span>
+          </span>{" "}
+          <span className="w">
+            <span>{rest.join(" ")}</span>
+          </span>
+        </h1>
+        <Stream text={profile.intro} />
+        <NowLine lines={[...profile.now]} />
+        <Reveal className="hand rv" style={{ marginTop: 30 }}>
+          scroll, it branches
+          {handArrow}
+        </Reveal>
+      </section>
+
+      <section className="about" id="about" data-c="#6a22e0,#ff3da8,#2ad4ff">
+        <ScrollWords text={profile.approach} />
+      </section>
+
+      <section id="work">
+        {experiments.map((e, i) => (
+          <article className="proj" key={e.id} data-c={e.colors}>
+            <div className="mono">
+              {e.id} · {e.meta}
+            </div>
+            <h2>{e.title}</h2>
+            {i === 0 && (
+              <Reveal className="hand rv" style={{ marginTop: 14 }}>
+                start here
+                <span style={{ transform: "scaleX(-1)", display: "inline-flex" }}>
+                  {handArrow}
+                </span>
+              </Reveal>
+            )}
+            <p>{e.blurb}</p>
+            <div className="stackrow mono">
+              {e.stack.map((s) => (
+                <span key={s}>{s}</span>
+              ))}
+            </div>
+            {e.href ? (
+              <a
+                className="go mono"
+                href={e.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {e.hrefLabel}
+              </a>
+            ) : (
+              <span className="nolink mono">built at {e.meta.split(" · ")[0]}</span>
+            )}
+          </article>
+        ))}
+      </section>
+
+      <section className="path" id="path" data-c="#1747e6,#00e0c0,#ff4fd8">
+        <Reveal className="mono rv">path</Reveal>
+        <Reveal as="h2" className="rv">Where I have worked and studied.</Reveal>
+        {path.map((p) => (
+          <Reveal className="prow rv" key={p.title}>
+            <div className="mono">{p.when}</div>
+            <div>
+              <h3>{p.title}</h3>
+              <p>{p.sub}</p>
+            </div>
+          </Reveal>
+        ))}
+      </section>
+
+      <section className="keys" id="keys" data-c="#6b25e8,#00e0c0,#ff4fa0">
+        <Reveal className="mono rv">tools</Reveal>
+        <Reveal as="h2" className="rv">Keys I reach for.</Reveal>
+        <Keys tools={tools} />
+        <Reveal className="hand rv" id="pressme">
+          press me, or type on your keyboard
+          {handArrow}
+        </Reveal>
+        <Reveal className="certs rv">
+          {certifications.map((c) => (
+            <span key={c}>{c}</span>
+          ))}
+        </Reveal>
+      </section>
+
+      <section
+        className="telem"
+        id="activity"
+        data-c="#0f7bd8,#ffe14a,#ff5a7a"
+      >
+        <Reveal className="mono rv">activity · live from GitHub and LeetCode</Reveal>
+        <Reveal as="h2" className="rv">Shipping, in public.</Reveal>
+        {gh ? (
+          <>
+            <div
+              className="tgrid"
+              role="img"
+              aria-label={`${gh.lastYear} GitHub contributions in the last year`}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+              {Array.from({ length: gh.startOffset }, (_, i) => (
+                <i key={`pad-${i}`} className="pad" />
+              ))}
+              {gh.days.map((d) => (
+                <i
+                  key={d.date}
+                  data-l={d.level}
+                  title={`${d.date}: ${d.count} contribution${d.count === 1 ? "" : "s"}`}
+                />
+              ))}
+            </div>
+            <div className="mono">last 26 weeks · each square is one day</div>
+          </>
+        ) : (
+          <p className="mono" style={{ marginTop: 24 }}>
+            GitHub activity is unavailable right now.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
+        )}
+        <Reveal className="tstats rv">
+          {gh && (
+            <div className="mono">
+              <b>{gh.lastYear}</b>contributions in the last year
+            </div>
+          )}
+          {gh && streak > 0 && (
+            <div className="mono">
+              <b>{streak}</b>day streak
+            </div>
+          )}
+          {gh?.repos != null && (
+            <div className="mono">
+              <b>{gh.repos}</b>public repositories
+            </div>
+          )}
+          {lc && (
+            <div className="mono">
+              <b>{lc.solved}</b>LeetCode problems solved
+            </div>
+          )}
+          {lc?.rating != null && (
+            <div className="mono">
+              <b>{lc.rating}</b>contest rating
+            </div>
+          )}
+        </Reveal>
+        <div className="srclinks mono">
+          <a href={profile.links.github} target="_blank" rel="noopener noreferrer">
+            GitHub
           </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
+          <a href={profile.links.leetcode} target="_blank" rel="noopener noreferrer">
+            LeetCode
+          </a>
+          <a href={profile.links.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn
           </a>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="merge" id="contact" data-c="#1747e6,#00e0c0,#ff4fd8">
+        <Reveal className="mono rv" style={{ marginBottom: 22 }}>
+          ship to production
+        </Reveal>
+        <Reveal as="h2" className="rv ch">
+          Let&apos;s talk about the work.
+        </Reveal>
+        <Compose />
+        <a className="mail" style={{ fontSize: 20, marginTop: 22, border: 0 }} href={`mailto:${profile.email}`}>
+          or write to {profile.email}
+        </a>
+        <Reveal className="mono rv" style={{ marginTop: 24 }}>
+          Replies within a day · open to AI engineering conversations
+        </Reveal>
+      </section>
+    </main>
   );
 }
